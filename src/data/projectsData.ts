@@ -15,29 +15,28 @@ export interface Project {
 export const projects: Project[] = [
     // Main Projects
     {
-        title: "Homelab — Cloud-Inspired SRE/DevOps Platform",
+        title: "Homelab: Highly Available Proxmox Cluster",
         slug: "homelab-infrastructure",
         description:
-            "Homelab with 3-node Proxmox HA and 6-node Kubernetes HA clusters, GitOps workflows, IaC (Terraform, Ansible, Packer), CI/CD via self-hosted GitHub Actions, HashiCorp Vault, Prometheus/Grafana, and off-site DR backups.",
-        detailedDescription: `
-        This homelab is engineered for production-grade reliability in a small footprint, with an RTO of ≤ 3 minutes and an RPO of ~15 minutes. It consists of a Proxmox HA cluster and a highly available Kubernetes environment (kube-vip, MetalLB, Longhorn, and NGINX Ingress Controller). Infrastructure is defined entirely as code with Terraform, Ansible, and Packer templates, while GitOps workflows are driven by Argo CD and a self-hosted GitHub Actions runner that executes pipelines with built-in policy gates and security scans. Security and access are managed through HashiCorp Vault, Cloudflare Zero Trust, Nginx Proxy Manager, WireGuard, and segmented VLANs. Observability is covered by Prometheus, Grafana, Alertmanager, Beszel, Uptime Kuma, and Dozzle for fleet-wide logs. Applications and disaster recovery are orchestrated via Dokploy, with Proxmox and Kubernetes workloads replicated to a NAS and off-site cloud storage, while databases are backed up to Cloudflare R2. The entire environment is UPS-backed, with automated shutdown coordination to protect workloads and maintain consistency during power events. At present, the platform runs 11 GitOps stacks (28 containers) as part of a larger 29-stack fleet totaling 95 Docker containers.
-        `,
+            "A 3-node Proxmox cluster running about 100 Docker containers. Failover to another node takes 74 seconds, the whole lab recovers from a power outage in 7 minutes, and ten stacks deploy from GitHub.",
+        detailedDescription:
+            "My homelab is a 3-node Proxmox high availability cluster with about 100 Docker containers. The main services replicate to the other nodes with ZFS every 5 to 15 minutes and start on another node automatically when one goes down. I measured that at 74 seconds. In a power outage, the UPS shuts everything down in order and the lab comes back on its own, with every monitor up about 7 minutes after the power returns.\n\nProxmox backs up the containers every morning to a Synology NAS, with snapshots that can't be deleted for 7 days and an off-site copy. I restored all ten service containers from their backups, and every one of them booted. Ten Docker stacks deploy through Portainer when I merge a pull request on GitHub, after CI checks with actionlint, yamllint, Docker Compose and TruffleHog. Trivy scans the images every day.\n\nI also built and ran a 6-node Kubernetes cluster on it with kubeadm: kube-vip, MetalLB, NGINX Ingress, Longhorn for replicated storage and Argo CD for GitOps. Uptime Kuma, Beszel, Dozzle, Prometheus and Grafana watch the lab, and four VLANs, Cloudflare Access and a WireGuard VPN control who can reach it.",
         image: "/projects/homelab.png",
         sourceUrl: "https://github.com/av1155/homelab",
         category: "Projects",
         technologies: [
             "Proxmox",
+            "Docker",
             "Kubernetes",
-            "Longhorn",
-            "MetalLB",
-            "Terraform",
-            "Ansible",
-            "Packer",
+            "ZFS",
             "GitOps",
             "CI/CD",
-            "HashiCorp Vault",
-            "Docker",
             "GitHub Actions",
+            "Argo CD",
+            "Longhorn",
+            "MetalLB",
+            "Prometheus",
+            "Grafana",
         ],
         languages: ["Bash", "YAML", "Markdown"],
     },
